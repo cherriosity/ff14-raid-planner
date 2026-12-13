@@ -13,7 +13,18 @@ export const CANVAS_SIZE = 1000;
 export const ROLES = ['MT', 'ST', 'H1', 'H2', 'D1', 'D2', 'D3', 'D4'] as const;
 export const WAYMARKS = ['A', 'B', 'C', 'D', '1', '2', '3', '4'] as const;
 
+/**
+ * 職位類別：攻略常以「遠程 DPS」「近戰組」等描述站位，不指定 D1～D4。
+ * 成員判斷見 model/roles.ts（近戰／遠程 DPS 依玩家自己的設定）。
+ */
+export const ROLE_GROUPS = ['TANK', 'HEALER', 'TH', 'DPS', 'MELEE_DPS', 'RANGED_DPS', 'MELEE', 'RANGED', 'G1', 'G2'] as const;
+
+/** 可直接放在戰術板上的職位類別標記（攻略寫「遠程 DPS」等而不指定 D3/D4 時使用） */
+export const MARKER_GROUPS = ['TANK', 'HEALER', 'MELEE_DPS', 'RANGED_DPS'] as const;
+
 export const RoleSchema = z.enum(ROLES);
+export const RoleGroupSchema = z.enum(ROLE_GROUPS);
+export const MarkerRoleSchema = z.union([RoleSchema, z.enum(MARKER_GROUPS)]);
 export const WaymarkKindSchema = z.enum(WAYMARKS);
 
 const size = z.number().nonnegative();
@@ -73,8 +84,8 @@ const common = {
   locked: z.boolean(),
   /** 顯示條件；未設定＝永遠顯示（第三階段） */
   when: ConditionExprSchema.nullable().optional(),
-  /** 歸屬職位：個人視角下用來高亮自己的移動路線、淡化他人（第四階段）。角色標記本身以 role 判斷 */
-  owner: RoleSchema.nullable().optional(),
+  /** 歸屬職位或職位類別：個人視角下用來高亮自己的移動路線、淡化他人。角色標記本身以 role 判斷 */
+  owner: z.union([RoleSchema, RoleGroupSchema]).nullable().optional(),
 };
 
 export const ArenaSchema = z.object({
@@ -97,7 +108,8 @@ export const EnemySchema = z.object({
 export const RoleMarkerSchema = z.object({
   ...common,
   type: z.literal('role'),
-  role: RoleSchema,
+  /** 八個職位之一，或職位類別（坦克／補師／近戰 DPS／遠程 DPS） */
+  role: MarkerRoleSchema,
   size,
 });
 

@@ -1,7 +1,8 @@
-/** 條件編輯（不需寫程式）：頁面顯示條件、要求選擇、元素顯示條件、元素歸屬職位。 */
+﻿/** 條件編輯（不需寫程式）：頁面顯示條件、要求選擇、元素顯示條件、元素歸屬職位。 */
 import { describeCondition } from '../engine/describe';
 import { findPage } from '../model/ops';
-import { ROLES, type ConditionExpr } from '../model/schema';
+import { ROLES, ROLE_GROUPS, type ConditionExpr } from '../model/schema';
+import { ROLE_GROUP_LABELS } from '../model/roles';
 import type { BoardElement, Plan } from '../model/types';
 import { updatePage, useEditor } from '../store/editorStore';
 import { useUi } from '../store/uiStore';
@@ -227,16 +228,25 @@ export function ElementConditionProps({ el }: { el: BoardElement }) {
           <span>所屬職位</span>
           <select value={el.owner ?? ''} onChange={(e) => edit((d) => void (d.owner = (e.target.value || null) as BoardElement['owner']))}>
             <option value="">無（全隊共用）</option>
-            {ROLES.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
+            <optgroup label="職位">
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="職位類別">
+              {ROLE_GROUPS.map((g) => (
+                <option key={g} value={g}>
+                  {ROLE_GROUP_LABELS[g]}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </label>
       )}
       <p className="hint">
-        依條件改變站位：複製元素（Ctrl+D），分別設定不同的顯示條件並擺到各自位置。所屬職位用於個人視角高亮該職位的移動路線。
+        依條件改變站位：複製元素（Ctrl+D），分別設定不同的顯示條件並擺到各自位置。所屬職位用於個人視角高亮該職位的移動路線；攻略寫「遠程 DPS」「近戰組」時選職位類別，屬於該類別的人都會高亮。
       </p>
     </>
   );

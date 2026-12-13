@@ -1,4 +1,4 @@
-/** 戰鬥視窗設定（覆蓋層）。 */
+﻿/** 戰鬥視窗設定（覆蓋層）。 */
 import { useEffect, useState } from 'react';
 import { isInsideOverlayPlugin } from '../events/overlayplugin';
 import { ROLES } from '../model/schema';
@@ -15,6 +15,7 @@ import {
 } from '../store/prefsStore';
 import { selectOverlayPlan } from './useOverlayPlan';
 import type { ActState } from './useActConnection';
+import { DpsKindSelect } from '../shared/DpsKindSelect';
 
 const STATUS_LABEL = { connected: '已連線', connecting: '連線中', disconnected: '未連線', unavailable: '未啟用' } as const;
 
@@ -122,6 +123,7 @@ export function OverlaySettings(props: {
             ))}
           </select>
         </label>
+        <DpsKindSelect />
         <label className="ov-check">
           <input type="checkbox" checked={p.personal} disabled={!p.myRole} onChange={(e) => p.set({ personal: e.target.checked })} />
           個人視角（高亮自己、淡化其他職位）

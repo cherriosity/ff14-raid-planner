@@ -1,7 +1,8 @@
-/** 右側：元素屬性／頁面屬性、圖層列表。 */
+﻿/** 右側：元素屬性／頁面屬性、圖層列表。 */
 import { findPage } from '../model/ops';
-import { ROLES, WAYMARKS } from '../model/schema';
-import type { BoardElement, ElementOf, ElementType } from '../model/types';
+import { WAYMARKS } from '../model/schema';
+import { MARKER_ROLE_OPTIONS, markerColor, markerName } from '../model/roles';
+import type { BoardElement, ElementOf, ElementType, Role } from '../model/types';
 import {
   AOE_SHAPE_LABELS,
   ARENA_SHAPE_LABELS,
@@ -52,12 +53,12 @@ function TypeFields({ el }: { el: BoardElement }) {
           <SelectField
             label="職位"
             value={el.role}
-            options={ROLES}
+            options={MARKER_ROLE_OPTIONS}
             onChange={(v) =>
               edit(el, 'role', (d) => {
                 // 若使用預設顏色，跟著換成新職位的預設顏色
-                if (d.color === ROLE_COLORS[d.role]) d.color = ROLE_COLORS[v];
-                if (d.name === d.role) d.name = v;
+                if (d.color === markerColor(d.role) || d.color === ROLE_COLORS[d.role as Role]) d.color = markerColor(v);
+                if (d.name === d.role || d.name === markerName(d.role)) d.name = markerName(v);
                 d.role = v;
               })
             }

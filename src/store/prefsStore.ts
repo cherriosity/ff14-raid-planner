@@ -4,6 +4,7 @@
  */
 import { create } from 'zustand';
 import type { Role } from '../model/types';
+import type { DpsKind } from '../model/roles';
 import { getPref, setPref } from '../storage/db';
 import { channel } from './channel';
 
@@ -59,6 +60,8 @@ export interface OverlayPrefs {
 
 export interface UserPrefs {
   myRole: Role | null;
+  /** 近戰／遠程 DPS；null＝依慣例（D1/D2 近戰、D3/D4 遠程） */
+  myDpsKind: DpsKind | null;
   personal: boolean;
   othersOpacity: number;
   overlay: OverlayPrefs;
@@ -66,6 +69,7 @@ export interface UserPrefs {
 
 export const DEFAULT_PREFS: UserPrefs = {
   myRole: null,
+  myDpsKind: null,
   personal: false,
   othersOpacity: 0.35,
   overlay: {
@@ -111,8 +115,8 @@ let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
 export const usePrefs = create<PrefsState>()((set, get) => {
   function persist() {
-    const { myRole, personal, othersOpacity, overlay } = get();
-    const prefs: UserPrefs = { myRole, personal, othersOpacity, overlay };
+    const { myRole, myDpsKind, personal, othersOpacity, overlay } = get();
+    const prefs: UserPrefs = { myRole, myDpsKind, personal, othersOpacity, overlay };
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(() => void setPref(KEY, prefs), 300);
     channel()?.postMessage({ type: 'prefs', prefs });

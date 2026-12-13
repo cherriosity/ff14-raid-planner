@@ -9,11 +9,13 @@ import { PhasesDialog } from './PhasesDialog';
 import { ValidateDialog } from './ValidateDialog';
 import { VariablesDialog } from './VariablesDialog';
 import { SyncRulesDialog } from './SyncRulesDialog';
-import { ROLES, WAYMARKS } from '../model/schema';
+import { MARKER_GROUPS, ROLES, WAYMARKS } from '../model/schema';
+import { MARKER_LABELS } from '../model/roles';
 import { useEditor } from '../store/editorStore';
 import { addElement, addImageElement } from './actions';
 import { PlanManagerDialog } from './PlanManagerDialog';
 import { PlanMetaDialog } from './PlanMetaDialog';
+import { DpsKindSelect } from '../shared/DpsKindSelect';
 
 const SAVE_LABEL = { saved: '已儲存', pending: '未儲存…', saving: '儲存中…', error: '儲存失敗' } as const;
 
@@ -105,6 +107,7 @@ export function Toolbar() {
             ))}
           </select>
         </label>
+        <DpsKindSelect className="inline-check" />
         <label className="inline-check" title={myRole ? '高亮自己的角色與路線，淡化其他職位' : '請先選擇職位'}>
           <input type="checkbox" checked={personal} disabled={!myRole} onChange={(e) => usePrefs.getState().set({ personal: e.target.checked })} />
           個人視角
@@ -132,6 +135,11 @@ export function Toolbar() {
             {ROLES.map((r) => (
               <button key={r} className={'role-btn role-' + r[0]} onClick={() => addElement({ type: 'role', role: r })}>
                 {r}
+              </button>
+            ))}
+            {MARKER_GROUPS.map((g) => (
+              <button key={g} className={'role-btn role-' + (g === 'TANK' ? 'M' : g === 'HEALER' ? 'H' : 'D')} title="職位類別：屬於此類別的人在個人視角都會高亮" onClick={() => addElement({ type: 'role', role: g })}>
+                {MARKER_LABELS[g]}
               </button>
             ))}
           </PaletteGroup>

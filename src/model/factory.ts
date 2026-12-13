@@ -1,11 +1,11 @@
-/** 建立新資料的工廠函式。預設值只涉及外觀，不含任何攻略內容。 */
+﻿/** 建立新資料的工廠函式。預設值只涉及外觀，不含任何攻略內容。 */
 import { CANVAS_SIZE, SCHEMA_VERSION } from './schema';
-import type { BoardElement, Page, Plan, PlanMeta, Role, WaymarkKind } from './types';
+import type { BoardElement, Page, Plan, PlanMeta, WaymarkKind } from './types';
+import { markerColor, markerName, type MarkerRole } from './roles';
 import {
   AOE_SHAPE_LABELS,
   ARENA_SHAPE_LABELS,
   ENEMY_KIND_LABELS,
-  ROLE_COLORS,
   WAYMARK_COLORS,
   ZONE_KIND_LABELS,
 } from '../shared/labels';
@@ -21,7 +21,7 @@ export function newId(): string {
 export type NewElementSpec =
   | { type: 'arena'; shape: 'circle' | 'square' | 'rect' }
   | { type: 'enemy'; kind: 'boss' | 'clone' | 'enemy' }
-  | { type: 'role'; role: Role }
+  | { type: 'role'; role: MarkerRole }
   | { type: 'waymark'; mark: WaymarkKind }
   | { type: 'aoe'; shape: 'circle' | 'fan' | 'line' | 'donut' | 'rect' }
   | { type: 'zone'; kind: 'safe' | 'danger' }
@@ -62,10 +62,10 @@ export function createElement(spec: NewElementSpec, x = CENTER, y = CENTER): Boa
       return {
         ...base,
         type: 'role',
-        name: spec.role,
+        name: markerName(spec.role),
         role: spec.role,
         size: 44,
-        color: ROLE_COLORS[spec.role],
+        color: markerColor(spec.role),
       };
     case 'waymark':
       return {

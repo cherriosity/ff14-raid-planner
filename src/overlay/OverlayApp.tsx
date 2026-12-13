@@ -80,6 +80,7 @@ export function OverlayApp() {
       mode: 'battle',
       choices,
       myRole: prefs.myRole,
+      dpsKind: prefs.myDpsKind,
       personal: prefs.personal,
       othersOpacity: prefs.othersOpacity,
     };

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 元素的 SVG 渲染。編輯模式與戰鬥模式共用，確保兩邊畫面一致。
  * 每個元素以自身中心為原點繪製，再以 transform 套用位置、旋轉、縮放。
  * 「前方」一律為 -y（朝上），旋轉 0 度時面向畫面上方。
@@ -7,6 +7,7 @@ import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import type { BoardElement, ElementOf, Role } from '../model/types';
 import { evaluate, type Choices } from '../engine/conditions';
 import { elementTransform } from '../model/geometry';
+import { markerText, ownerIncludes, type DpsKind, type Owner } from '../model/roles';
 import { useAssetUrl } from '../storage/assets';
 
 const OUTLINE = '#0d1015';
@@ -90,7 +91,7 @@ function RoleShape({ el }: { el: ElementOf<'role'> }) {
         fontSize={el.size * 0.42}
         fontWeight={700}
       >
-        {el.role}
+        {markerText(el.role)}
       </text>
     </>
   );
@@ -263,17 +264,19 @@ export interface ViewOptions {
   /** 條件選擇；null＝不套用條件（編輯模式全部顯示） */
   choices: Choices | null;
   myRole: Role | null;
+  /** 近戰／遠程 DPS（判斷「近戰 DPS」等職位類別用）；null＝依慣例 */
+  dpsKind: DpsKind | null;
   /** 個人視角：高亮自己的角色與路線，淡化其他職位 */
   personal: boolean;
   /** 個人視角下其他職位元素的透明度倍率 */
   othersOpacity: number;
 }
 
-export const DEFAULT_VIEW: ViewOptions = { mode: 'edit', choices: null, myRole: null, personal: false, othersOpacity: 0.35 };
+export const DEFAULT_VIEW: ViewOptions = { mode: 'edit', choices: null, myRole: null, dpsKind: null, personal: false, othersOpacity: 0.35 };
 
 export const HIGHLIGHT_FILTER_ID = 'rp-highlight';
 
-export function elementRole(el: BoardElement): Role | null {
+export function elementRole(el: BoardElement): Owner | null {
   return el.type === 'role' ? el.role : (el.owner ?? null);
 }
 
@@ -293,7 +296,7 @@ export function ElementView({ el, view = DEFAULT_VIEW, interactive, onPointerDow
     opacity *= cond === false ? 0.15 : 0.35;
   }
   const role = elementRole(el);
-  const mine = view.personal && !!view.myRole && role === view.myRole;
+  const mine = view.personal && !!view.myRole && !!role && ownerIncludes(role, view.myRole, view.dpsKind);
   if (view.personal && view.myRole && role && !mine) opacity *= view.othersOpacity;
   const clickable = interactive && !el.locked;
   return (

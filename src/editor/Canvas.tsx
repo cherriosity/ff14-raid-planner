@@ -30,6 +30,7 @@ export function Canvas() {
   const battleChoices = useBattle((s) => s.choices);
   const battleStarted = useBattle((s) => s.clock.running || s.clock.base > 0);
   const myRole = usePrefs((s) => s.myRole);
+  const dpsKind = usePrefs((s) => s.myDpsKind);
   const personal = usePrefs((s) => s.personal);
   const othersOpacity = usePrefs((s) => s.othersOpacity);
 
@@ -41,6 +42,7 @@ export function Canvas() {
     mode: 'edit',
     choices: follow && battleStarted ? battleChoices : preview,
     myRole,
+    dpsKind,
     personal,
     othersOpacity,
   };
