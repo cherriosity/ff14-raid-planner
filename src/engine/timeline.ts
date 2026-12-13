@@ -4,6 +4,8 @@
  * - 同一階段內，連續且顯示時間相同的頁面組成一個時間格，代表同一機制的不同條件版本。
  * - 沒有設定時間的頁面自成一格，只能手動翻到。
  * - 自動翻頁：目前時間 ≥ 顯示時間 − 提前秒數 的最後一格。
+ * - 若指定 afterPrev（秒），每格最晚在「上一格的時間 + afterPrev」就顯示，
+ *   讓玩家在前一個機制結束後就能看到下一張戰術圖。
  */
 import type { Page, Plan } from '../model/types';
 import { evaluate, unresolvedVars, type Choices } from './conditions';
@@ -31,16 +33,23 @@ export interface Slot {
   time: number | null;
   /** 此格的提前秒數（取格內頁面最大值） */
   leadIn: number;
+  /** 實際開始顯示的時間；null＝沒有時間，只能手動翻到 */
+  showAt: number | null;
   pages: Page[];
   /** 此格要請玩家選擇的變數 */
   asks: string[];
 }
 
 export function slotShowAt(slot: Slot): number | null {
-  return slot.time === null ? null : Math.max(0, slot.time - slot.leadIn);
+  return slot.showAt;
 }
 
-export function buildSlots(plan: Plan, phaseId: string): Slot[] {
+export interface TimingOptions {
+  /** 上一個機制時間過後幾秒就切到下一格；null／未指定＝只依頁面的提前秒數 */
+  afterPrev?: number | null;
+}
+
+export function buildSlots(plan: Plan, phaseId: string, opts: TimingOptions = {}): Slot[] {
   const slots: Slot[] = [];
   for (const page of plan.pages) {
     if (pagePhaseId(plan, page) !== phaseId) continue;
@@ -56,10 +65,19 @@ export function buildSlots(plan: Plan, phaseId: string): Slot[] {
         phaseId,
         time,
         leadIn: page.leadIn ?? 0,
+        showAt: null,
         pages: [page],
         asks: [...(page.asks ?? [])],
       });
     }
+  }
+  let prevTime: number | null = null;
+  for (const slot of slots) {
+    if (slot.time === null) continue;
+    let at = Math.max(0, slot.time - slot.leadIn);
+    if (opts.afterPrev != null && prevTime !== null) at = Math.min(at, prevTime + opts.afterPrev);
+    slot.showAt = at;
+    prevTime = slot.time;
   }
   return slots;
 }

@@ -43,6 +43,8 @@ export interface OverlayPrefs {
   showPage: boolean;
   showMechanic: boolean;
   showNext: boolean;
+  /** 上一個機制時間過後幾秒就切到下一張圖；null＝只依各頁的提前秒數 */
+  switchAfterPrev: number | null;
   /** 背景不透明度 0～1（只影響背景色，不影響戰術圖與文字） */
   bgOpacity: number;
   /** 視窗位置與大小（瀏覽器彈出視窗用；OverlayPlugin 下由 ACT 管理） */
@@ -78,6 +80,7 @@ export const DEFAULT_PREFS: UserPrefs = {
     showPage: true,
     showMechanic: true,
     showNext: false,
+    switchAfterPrev: 1,
     bgOpacity: 0.85,
     width: 240,
     height: 280,

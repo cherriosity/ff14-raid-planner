@@ -108,6 +108,17 @@ describe('timeline', () => {
     expect(autoSlotIndex(slots, 999)).toBe(3);
   });
 
+  it('上一個機制過後 N 秒就切到下一格，但不晚於原本時間', () => {
+    const plan = examplePlan();
+    const base = buildSlots(plan, 'phase-default');
+    const slots = buildSlots(plan, 'phase-default', { afterPrev: 1 });
+    expect(slots[0].showAt).toBe(base[0].showAt);
+    for (let i = 1; i < slots.length; i++) {
+      expect(slots[i].showAt).toBe(Math.min(base[i].showAt!, slots[i - 1].time! + 1));
+      expect(autoSlotIndex(slots, slots[i - 1].time! + 1)).toBe(i);
+    }
+  });
+
   it('手動翻頁在自動時間格改變後恢復自動', () => {
     expect(displayedSlotIndex([{} as never, {} as never, {} as never], 0, { index: 2, autoAt: 0 })).toBe(2);
     expect(displayedSlotIndex([{} as never, {} as never, {} as never], 1, { index: 2, autoAt: 0 })).toBe(1);
@@ -134,7 +145,7 @@ describe('timeline', () => {
     expect(computeView(plan, { ...base, choices: {} }).prompts).toEqual(['order']);
     expect(computeView(plan, { ...base, choices: { order: 'cardinal' } }).prompts).toEqual([]);
     const at36 = { ...base, clock: setClock(initialClock, 36, 0) };
-    const v = computeView(plan, { ...at36, choices: {} });
+    const v = computeView(plan, { ...at36, choices: {} }, { afterPrev: null });
     expect(v.resolution.status).toBe('pending');
     expect(v.prompts).toEqual(['order']);
     expect(v.next?.time).toBe(50);

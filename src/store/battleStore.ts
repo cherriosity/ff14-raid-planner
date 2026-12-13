@@ -23,10 +23,12 @@ import {
   slotShowAt,
   type ManualNav,
   type Slot,
+  type TimingOptions,
   type SlotResolution,
 } from '../engine/timeline';
 import type { BattleEvent } from '../events/types';
 import type { Plan } from '../model/types';
+import { usePrefs } from './prefsStore';
 
 export interface BattleState {
   clock: ClockState;
@@ -137,12 +139,14 @@ export interface BattleView {
   prompts: string[];
 }
 
-export function computeView(plan: Plan, s: Pick<BattleState, 'clock' | 'phaseId' | 'choices' | 'manual' | 'now'>): BattleView {
+export function computeView(plan: Plan, s: Pick<BattleState, 'clock' | 'phaseId' | 'choices' | 'manual' | 'now'>,
+  timing: TimingOptions = { afterPrev: usePrefs.getState().overlay.switchAfterPrev },
+): BattleView {
   const phases = phasesOf(plan);
   const phaseIndex = Math.max(0, phases.findIndex((p) => p.id === s.phaseId));
   const phaseId = phases[phaseIndex].id;
   const t = elapsed(s.clock, s.now);
-  const slots = buildSlots(plan, phaseId);
+  const slots = buildSlots(plan, phaseId, timing);
   const autoIndex = autoSlotIndex(slots, t);
   const displayIndex = displayedSlotIndex(slots, autoIndex, s.manual);
   const manual = !!s.manual && s.manual.autoAt === autoIndex && s.manual.index !== Math.max(0, autoIndex);
@@ -174,6 +178,7 @@ export function computeView(plan: Plan, s: Pick<BattleState, 'clock' | 'phaseId'
 
 export function useBattleView(plan: Plan | null): BattleView | null {
   const s = useBattle();
+  usePrefs((p) => p.overlay.switchAfterPrev); // 設定改變時重新計算
   return plan ? computeView(plan, s) : null;
 }
 

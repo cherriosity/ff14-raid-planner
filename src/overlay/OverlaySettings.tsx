@@ -130,6 +130,21 @@ export function OverlaySettings(props: {
       </section>
 
       <section>
+        <div className="ov-sec-title">自動切換下一張圖</div>
+        <ButtonPicker
+          value={o.switchAfterPrev === null ? 'page' : String(o.switchAfterPrev)}
+          options={[
+            { value: '0', label: '上個機制後立刻' },
+            { value: '1', label: '後 1 秒' },
+            { value: '3', label: '後 3 秒' },
+            { value: 'page', label: '依頁面時間', title: '只在各頁設定的時間（減去提前秒數）才切換' },
+          ]}
+          onChange={(v) => p.setOverlay({ switchAfterPrev: v === 'page' ? null : Number(v) })}
+        />
+        <small className="ov-muted">上一個機制的時間點過後，就先顯示下一個機制的戰術圖，讓你在王讀條前就能看站位。</small>
+      </section>
+
+      <section>
         <div className="ov-sec-title">顯示</div>
         {(
           [
