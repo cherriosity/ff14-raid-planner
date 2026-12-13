@@ -6,6 +6,17 @@ FF14 互動式智慧戰術板：依戰鬥時間自動翻頁、支援玩家手動
 
 進度見 [PROGRESS.md](PROGRESS.md)，架構見 [PROJECT_PLAN.md](PROJECT_PLAN.md)，ACT 整合見 [docs/ACT_INTEGRATION.md](docs/ACT_INTEGRATION.md)。
 
+## 直接使用（不用安裝）
+
+- 編輯戰術板：https://cherriosity.github.io/ff14-raid-planner/
+- 戰鬥視窗（ACT）：OverlayPlugin → New → 預設樣板選 **Custom**、類型 **MiniParse**，URL 填
+  `https://cherriosity.github.io/ff14-raid-planner/#/overlay`
+
+戰術板與設定只存在你自己的電腦（瀏覽器的 IndexedDB），不會上傳。ACT 內與一般瀏覽器的資料不共用，
+請在戰鬥視窗按 ⚙ →「匯入 JSON」匯入戰術板（例如 [examples/](examples/) 內的檔案），並設定自己的職位。
+
+以下為自行架設／開發的方式。
+
 ## 需求環境
 
 - Node.js 20 以上
