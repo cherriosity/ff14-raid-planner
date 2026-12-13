@@ -89,7 +89,7 @@ const pages = [];
 const page = (name, time, elements, extra = {}) => {
   pages.push({
     id: id('p'), name, background: null,
-    elements: [arena(), ...floor(), ...waymarks(extra.offset ?? 0), ...elements],
+    elements: [arena(), ...(extra.relative ? [] : [...floor(), ...waymarks(extra.offset ?? 0)]), ...elements],
     time, leadIn: extra.leadIn ?? 3,
     ...(extra.when ? { when: extra.when } : {}),
     ...(extra.asks ? { asks: extra.asks } : {}),
@@ -114,7 +114,7 @@ page('レプリ：數字標記 TH左 DPS右', t(0, 27), [
 page('レプリ①：記住闇分身位置', t(0, 38), [
   boss(),
   ...lines(['炎 → 吃闇', '闇 → 吃炎', '無 → 吃闇'], 0, -0.45, 72, YEL),
-], { asks: ['rep'] });
+]);
 page('蛇踢：到 BOSS 背面', t(0, 44), [
   aoeFan(0, 0, 2 * R, 180, 90),
   boss(0, 0, 90),
@@ -131,22 +131,24 @@ const repSpots = [
   [['TANK'], 0.09, 0.42, '闇'],
   [['HEALER', 'RANGED_DPS'], 0.01, 0.74, '炎'],
 ];
-for (const n of [1, 2, 3, 4]) {
-  const deg = (n - 2) * 90;
+// 實戰來不及選闇分身位置 → 不設條件：固定把闇分身畫在正上方（＝以闇分身為北），
+// 不畫場地標點與地板，避免和實際方位混淆
+{
+  const deg = -45; // Game8 範例的闇分身在北東，轉到正北
   const els = [boss(0, 0, 0, 56)];
   const [cx, cy] = rot([0.52, -0.52], deg);
-  els.push(clone(cx * 0.95, cy * 0.95, '闇'));
+  els.push(clone(cx * 0.95, cy * 0.95, '闇'), text('↑闇分身＝北', 0.36, -0.86, 48, PNK));
   for (const [markers, x, y, tag] of repSpots) {
     const [rx, ry] = rot([x, y], deg);
     markers.forEach((m, i) => {
       const dx = (i - (markers.length - 1) / 2) * 0.2;
       els.push(role(m, rx + dx, ry));
     });
-    els.push(text(tag, rx, ry + 0.17, 48, tag === '炎' ? ORG : PNK));
+    const nearBoss = Math.hypot(rx, ry) < 0.3; // 中央那組標籤放上方，避免壓到 BOSS
+    els.push(text(tag, rx, nearBoss ? ry - 0.17 : ry + 0.17, 48, tag === '炎' ? ORG : PNK));
   }
-  page(`レプリ②：闇分身${n}為北（炎＝吃過炎）`, t(1, 0), els, { when: when('rep', 'm' + n) });
-}
-// ---- ダブルソバット ----
+  page('レプリ②：以闇分身為北', t(1, 0), els, { relative: true });
+}// ---- ダブルソバット ----
 const sobat = (who) => [
   aoeFan(0, 0, 2 * R, 180, 0),
   boss(),
@@ -240,19 +242,24 @@ page('3體分身：記住安地', t(4, 55), [
   clone(0, -0.6, '北'), clone(0, 0, '円'), clone(0, 0.6, '南'),
   text('記安地', -0.55, 0, 64, YEL),
 ], { asks: ['safe'] });
-page('A頭割り：不動', t(5, 15), [boss(), text('不動', 0, -0.45, 96, GRN)], { asks: ['ac'], when: when('ac', 'stack') });
-page('A円：與隔壁交換', t(5, 15), [boss(), text('隔壁交換', 0, -0.45, 88, ORG)], { asks: ['ac'], when: when('ac', 'circle') });
+// 實戰來不及選 A 的分身 → 不設條件，兩種結果並列在同一張圖
+page('A頭割→不動｜A円→交換', t(5, 15), [
+  boss(0, 0, 0, 70),
+  text('A 頭割り', 0, -0.62, 64, GRN), text('→ 不動', 0, -0.42, 80, GRN),
+  text('A 円範囲', 0, 0.38, 64, ORG), text('→ 隔壁交換', 0, 0.58, 80, ORG),
+]);
 page('退到12側', t(5, 35), [boss(), zone('safe', 0, -0.55, 420, 260), text('12 側', 0, -0.55, 80, GRN)], { when: when('safe', 's12') });
 page('退到34側（外側）', t(5, 35), [boss(), zone('safe', 0, 0.6, 420, 240), text('34 外側', 0, 0.6, 80, GRN)], { when: when('safe', 's34') });
 const isles = () => [
   ...own('G1', zone('safe', -0.6, 0, 360, 360, { color: '#4a90d9' })),
   ...own('G2', zone('safe', 0.6, 0, 360, 360, { color: '#4a90d9' })),
 ];
+// A 的分身類型改在較空閒時選（只影響 6:10 起的 P2 順序）
 page('メテオ：分組上島', t(5, 43), [
   boss(0, 0, 0, 80), ...isles(),
   ...own('G1', text('MT組', -0.6, 0, 64, '#ffffff')),
   ...own('G2', text('ST組', 0.6, 0, 64, '#ffffff')),
-]);
+], { asks: ['ac'] });
 const towers = () => [
   ['H1', -0.78, -0.17], ['MT', -0.42, -0.17], ['D3', -0.78, 0.17], ['D1', -0.42, 0.17],
   ['D2', 0.42, -0.17], ['D4', 0.78, -0.17], ['ST', 0.42, 0.17], ['H2', 0.78, 0.17],

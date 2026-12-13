@@ -16,6 +16,7 @@ import {
 import { selectOverlayPlan } from './useOverlayPlan';
 import type { ActState } from './useActConnection';
 import { DpsKindSelect } from '../shared/DpsKindSelect';
+import { ButtonPicker } from '../shared/ButtonPicker';
 
 const STATUS_LABEL = { connected: '已連線', connecting: '連線中', disconnected: '未連線', unavailable: '未啟用' } as const;
 
@@ -90,40 +91,32 @@ export function OverlaySettings(props: {
       </div>
 
       <section>
-        <label>
-          戰術板
-          <select
+        <div className="ov-sec-title">戰術板</div>
+        {props.library.length === 0 ? (
+          <span className="ov-muted">（尚無，請匯入 JSON）</span>
+        ) : (
+          <ButtonPicker
+            column
             value={props.plan?.id ?? ''}
-            onChange={(e) => {
-              selectOverlayPlan(e.target.value);
+            options={props.library.map((x) => ({ value: x.id, label: [x.duty, x.name].filter(Boolean).join('｜'), title: x.strategy }))}
+            onChange={(id) => {
+              selectOverlayPlan(id);
               void props.onReload();
             }}
-          >
-            {props.library.length === 0 && <option value="">（尚無）</option>}
-            {props.library.map((x) => (
-              <option key={x.id} value={x.id}>
-                {[x.duty, x.name, x.strategy].filter(Boolean).join('｜')}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
+        )}
         <button onClick={() => void importJson()}>匯入 JSON</button>
         {msg && <small>{msg}</small>}
       </section>
 
       <section>
-        <label>
-          我的職位
-          <select value={p.myRole ?? ''} onChange={(e) => p.set({ myRole: (e.target.value || null) as Role | null })}>
-            <option value="">未設定</option>
-            {ROLES.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-          </select>
-        </label>
-        <DpsKindSelect />
+        <div className="ov-sec-title">我的職位</div>
+        <ButtonPicker
+          value={p.myRole ?? ''}
+          options={[{ value: '', label: '未設定' }, ...ROLES.map((r) => ({ value: r, label: r }))]}
+          onChange={(v) => p.set({ myRole: (v || null) as Role | null })}
+        />
+        <DpsKindSelect buttons />
         <label className="ov-check">
           <input type="checkbox" checked={p.personal} disabled={!p.myRole} onChange={(e) => p.set({ personal: e.target.checked })} />
           個人視角（高亮自己、淡化其他職位）

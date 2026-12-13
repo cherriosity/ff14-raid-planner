@@ -157,13 +157,16 @@ export function OverlayApp() {
           <button onClick={() => b.shift(-1)} title="時間 −1 秒">−1</button>
           <button onClick={() => b.shift(1)} title="時間 +1 秒">+1</button>
           {phases.length > 1 && view && (
-            <select value={view.phaseId} onChange={(e) => b.setPhase(e.target.value)} title="切換戰鬥階段">
-              {phases.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+            // ACT overlay 內無法展開下拉選單，改為點一下切到下一個階段
+            <button
+              onClick={() => {
+                const i = phases.findIndex((p) => p.id === view.phaseId);
+                b.setPhase(phases[(i + 1) % phases.length].id);
+              }}
+              title="切換到下一個戰鬥階段"
+            >
+              {phases.find((p) => p.id === view.phaseId)?.name ?? '階段'} ▸
+            </button>
           )}
           {vars.length > 0 && <button onClick={() => setFixOpen(true)} title="條件">⚑</button>}
           <button onClick={() => setSettingsOpen(true)} title="設定">⚙</button>
