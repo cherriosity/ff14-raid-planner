@@ -1,0 +1,97 @@
+/*
+ * 極簡戰鬥模式樣式。
+ * 規範：禁止 transition / animation / box-shadow；背景透明度只用背景色 alpha；
+ * 所有控制項為 absolute 覆蓋層，不影響戰術圖的大小與位置。
+ */
+html, body, #root { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+* { box-sizing: border-box; }
+.ov-root {
+  position: fixed; inset: 0; overflow: hidden;
+  font-family: 'Segoe UI', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+  font-size: 12px; color: #e6ebf2; color-scheme: dark; user-select: none;
+}
+.ov-root button, .ov-root select, .ov-root input { font: inherit; color: inherit; }
+.ov-board { position: absolute; inset: 0; }
+.ov-board svg { display: block; }
+
+/* 文字以描邊確保在任何背景透明度下都清楚 */
+.ov-info {
+  position: absolute; top: 2px; left: 4px; right: 60px; pointer-events: none;
+  line-height: 1.25; text-shadow: none;
+  -webkit-text-stroke: 3px #000; paint-order: stroke fill;
+}
+.ov-time { font-family: Consolas, monospace; font-size: 14px; font-weight: 700; color: #9cc4ff; margin-right: 6px; }
+.ov-time.paused { color: #c9d1dc; }
+.ov-page { font-size: 11px; color: #c9d1dc; }
+.ov-mech { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-next { font-size: 11px; color: #c9d1dc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.ov-nav {
+  position: absolute; bottom: 2px; width: 22px; height: 22px; padding: 0;
+  background: rgba(20, 24, 30, 0.55); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 3px;
+  font-size: 10px; cursor: pointer;
+}
+.ov-nav.prev { left: 2px; }
+.ov-nav.next { right: 2px; }
+.ov-nav:hover { background: rgba(61, 139, 253, 0.6); }
+
+.ov-chip {
+  position: absolute; bottom: 2px; left: 28px; right: 28px; height: 22px;
+  margin: 0 auto; width: fit-content; max-width: calc(100% - 56px);
+  padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: rgba(20, 24, 30, 0.7); border: 1px solid #c08a2a; border-radius: 3px; color: #ffd08a; cursor: pointer;
+}
+
+.ov-hover {
+  position: absolute; top: 2px; right: 2px; display: flex; gap: 2px; flex-wrap: wrap; justify-content: flex-end;
+  max-width: calc(100% - 4px); visibility: hidden;
+}
+.ov-root:hover .ov-hover { visibility: visible; }
+.ov-hover button, .ov-hover select, .ov-gear-min {
+  height: 22px; min-width: 22px; padding: 0 4px; font-size: 11px;
+  background: rgba(20, 24, 30, 0.85); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 3px; cursor: pointer;
+}
+.ov-hover button:hover, .ov-gear-min:hover { border-color: #3d8bfd; }
+.ov-gear-min { position: absolute; top: 2px; right: 2px; visibility: hidden; }
+.ov-root:hover .ov-gear-min { visibility: visible; }
+
+.ov-act-warn {
+  position: absolute; bottom: 26px; right: 2px; padding: 0 4px; font-size: 10px;
+  background: rgba(80, 30, 20, 0.85); border: 1px solid #e0544c; border-radius: 3px; pointer-events: none;
+}
+
+/* 條件選擇：底部覆蓋層，大而清楚 */
+.ov-prompt {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 4px;
+  background: rgba(14, 17, 22, 0.92); border-top: 2px solid #ffcf6b;
+}
+.ov-prompt-title { font-weight: 700; color: #ffcf6b; margin-bottom: 3px; }
+.ov-prompt-buttons { display: flex; gap: 4px; flex-wrap: wrap; }
+.ov-prompt-buttons button {
+  flex: 1 1 40%; min-height: 36px; font-size: 14px; font-weight: 700; cursor: pointer;
+  background: #2a5ea8; border: 1px solid #6aa6ff; border-radius: 4px;
+}
+.ov-prompt-buttons button:hover { background: #3d8bfd; }
+.ov-prompt-buttons button.selected { background: #3a7a3a; border-color: #8fe0a8; }
+
+/* 面板（條件修正、設定）：覆蓋整個視窗，可捲動 */
+.ov-sheet {
+  position: absolute; inset: 0; overflow-y: auto; padding: 4px 6px;
+  background: rgba(18, 20, 24, 0.97); display: flex; flex-direction: column; gap: 6px;
+}
+.ov-sheet-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.ov-sheet-head button { background: none; border: 1px solid #444c5a; border-radius: 3px; cursor: pointer; }
+.ov-fix-var { display: flex; flex-direction: column; gap: 3px; }
+.ov-fix-name { color: #c9d1dc; }
+.ov-link { background: none; border: 0; color: #8ab8ff; text-align: left; padding: 0; cursor: pointer; }
+.ov-settings section { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #333a46; padding-top: 4px; }
+.ov-settings label { display: flex; flex-direction: column; gap: 2px; }
+.ov-settings label.ov-check { flex-direction: row; align-items: center; gap: 4px; }
+.ov-settings select, .ov-settings input:not([type]), .ov-settings button {
+  background: #1b1e24; border: 1px solid #3a4150; border-radius: 3px; padding: 2px 4px; cursor: pointer;
+}
+.ov-sec-title { font-weight: 700; color: #9cc4ff; }
+.ov-muted { color: #8a94a6; }
+.ov-warn { color: #ffcf6b; }
+.ov-hk-row { display: grid; grid-template-columns: 1fr auto auto; gap: 3px; align-items: center; }
+.ov-hk-row small { grid-column: 1 / -1; }
